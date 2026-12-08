@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Datashadow CareerGuard — CareerShield Private Resume Analyzer</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .tab-btn[aria-selected="true"] { background-color: #0f172a; color: #ffffff; }
+    .tab-btn[aria-selected="false"] { color: #475569; }
+    .tab-btn[aria-selected="false"]:hover { background-color: #f1f5f9; color: #0f172a; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg">
+    <span id="toastMessage"></span>
+  </div>
+
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-emerald-400 shadow-sm">
+          <i data-lucide="shield-check" class="h-5 w-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">Datashadow CareerGuard</h1>
+            <span class="rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-800">CareerShield</span>
+          </div>
+          <p class="text-xs text-slate-500">Zero-retention ATS scoring, skill gap check &amp; PII redaction</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="modeBadge" class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
+          <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+          Zero-Retention Mode
+        </span>
+        <button id="exportReportBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50">
+          <i data-lucide="download" class="h-3.5 w-3.5"></i>
+          Export Report
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+    <!-- Quick Start Guide for First-Time Users -->
+    <section id="welcomeGuide" class="mb-5 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 via-white to-slate-50 p-4 shadow-sm">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">How Datashadow CareerGuard Works</h2>
+          <p class="mt-0.5 text-xs text-slate-600">Check your resume against Applicant Tracking Systems (ATS) and strip personal data in 3 simple steps — nothing leaves your device.</p>
+        </div>
+        <button id="toggleGuideBtn" type="button" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-100">Hide Guide</button>
+      </div>
+      <div id="guideSteps" class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div class="flex items-start gap-2.5 rounded-xl border border-slate-200/80 bg-white p-3">
+          <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white">1</span>
+          <div>
+            <div class="text-xs font-semibold text-slate-900">Upload or Paste Resume</div>
+            <p class="mt-0.5 text-[11px] text-slate-500">Drop a <strong>.pdf</strong>, <strong>.docx</strong>, or <strong>.txt</strong> file—or click a sample below to test.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-2.5 rounded-xl border border-slate-200/80 bg-white p-3">
+          <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white">2</span>
+          <div>
+            <div class="text-xs font-semibold text-slate-900">Add Job Description</div>
+            <p class="mt-0.5 text-[11px] text-slate-500">Optional: paste the role you want to see which required keywords you are missing.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-2.5 rounded-xl border border-slate-200/80 bg-white p-3">
+          <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-xs font-bold text-white">3</span>
+          <div>
+            <div class="text-xs font-semibold text-slate-900">Fix &amp; Protect Privacy</div>
+            <p class="mt-0.5 text-[11px] text-slate-500">Review your 0–100 score, strengthen weak bullets, or copy a PII-redacted version.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 mr-1">Try a sample:</span>
+        <button type="button" data-sample="fullstack" class="sample-btn rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-slate-800">Full-Stack Engineer</button>
+        <button type="button" data-sample="pm" class="sample-btn rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-200">Product Manager</button>
+        <button type="button" data-sample="analyst" class="sample-btn rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-200">Data Analyst</button>
+      </div>
+      <button id="clearAllBtn" type="button" class="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-rose-600">
+        <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+        Clear Inputs
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <section class="space-y-5 lg:col-span-5">
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="mb-3 flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-slate-900">1. Resume Content</h2>
+            <span id="wordCountBadge" class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">0 words</span>
+          </div>
+
+          <label id="dropZone" for="fileInput" class="mb-3 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-4 py-4 text-center transition hover:border-emerald-500 hover:bg-emerald-50/40">
+            <i data-lucide="file-up" class="mb-1.5 h-5 w-5 text-slate-500"></i>
+            <span class="text-xs font-semibold text-slate-700">Upload .pdf, .docx, .txt, or .md resume</span>
+            <span class="mt-0.5 text-[11px] text-slate-500">Parsed in-memory via FastAPI backend (PDF/DOCX) or locally in browser</span>
+            <input id="fileInput" type="file" accept=".pdf,.docx,.doc,.txt,.md" class="hidden" />
+          </label>
+          <p id="fileStatus" class="mb-2 hidden text-xs font-medium text-emerald-700"></p>
+
+          <textarea id="resumeInput" rows="11" placeholder="Paste your resume text here..." class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-800 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"></textarea>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="mb-2 flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-slate-900">2. Target Job Description <span class="font-normal text-slate-400">(Optional)</span></h2>
+            <span class="text-[11px] text-slate-500">Enables skill gap matching</span>
+          </div>
+          <textarea id="jdInput" rows="6" placeholder="Paste the target job description..." class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-800 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"></textarea>
+
+          <button id="analyzeBtn" type="button" class="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700">
+            <i data-lucide="shield" class="h-4 w-4"></i>
+            Run CareerShield Analysis
+          </button>
+        </div>
+      </section>
+
+      <section class="space-y-5 lg:col-span-7">
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex items-center gap-4">
+              <div id="scoreRing" class="flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-2xl border-4 border-emerald-500 bg-emerald-50">
+                <span id="overallScore" class="text-2xl font-bold text-slate-900">--</span>
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">/ 100</span>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span id="readinessBadge" class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">Ready</span>
+                  <span class="text-xs text-slate-400">CareerGuard ATS &amp; Privacy Score</span>
+                </div>
+                <p id="scoreSummaryText" class="mt-1.5 text-sm text-slate-600">Run an analysis to see your personalized breakdown.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div class="rounded-xl bg-slate-50 p-3">
+              <div class="text-[11px] font-medium text-slate-500">Word Count</div>
+              <div id="statWords" class="mt-0.5 text-lg font-bold text-slate-900">0</div>
+              <div class="text-[10px] text-slate-400">Ideal: 300–900 words</div>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-3">
+              <div class="text-[11px] font-medium text-slate-500">Quantified Bullets</div>
+              <div id="statQuantified" class="mt-0.5 text-lg font-bold text-slate-900">0 / 0</div>
+              <div class="text-[10px] text-slate-400">Bullets with %, $, or numbers</div>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-3">
+              <div class="text-[11px] font-medium text-slate-500">Strong Verbs</div>
+              <div id="statVerbs" class="mt-0.5 text-lg font-bold text-slate-900">0</div>
+              <div class="text-[10px] text-slate-400">Action-led achievements</div>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-3">
+              <div class="text-[11px] font-medium text-slate-500">PII Items Found</div>
+              <div id="statPii" class="mt-0.5 text-lg font-bold text-slate-900">0</div>
+              <div class="text-[10px] text-slate-400">Personal info you can redact</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div class="flex flex-wrap gap-1.5 border-b border-slate-200 p-2.5" role="tablist">
+            <button type="button" class="tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition" data-tab="overview" aria-selected="true">Overview</button>
+            <button type="button" class="tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition" data-tab="keywords" aria-selected="false">Skill &amp; Keyword Gap</button>
+            <button type="button" class="tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition" data-tab="bullets" aria-selected="false">Bullet Coach</button>
+            <button type="button" class="tab-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition" data-tab="privacy" aria-selected="false">CareerShield Redaction</button>
+          </div>
+
+          <div id="tab-overview" class="tab-panel p-5 space-y-5">
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+              <div>
+                <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">5-Pillar Breakdown</h3>
+                <div class="relative h-72 w-full">
+                  <canvas id="pillarChart"></canvas>
+                </div>
+              </div>
+              <div class="space-y-4">
+                <div>
+                  <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Top Quick Wins</h3>
+                  <ul id="quickWinsList" class="space-y-2 text-xs text-slate-700"></ul>
+                </div>
+                <div>
+                  <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">ATS Section Checklist</h3>
+                  <div id="sectionsChecklist" class="grid grid-cols-2 gap-2"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="tab-keywords" class="tab-panel hidden p-5 space-y-5">
+            <div>
+              <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-emerald-700">Matched Keywords &amp; Skills</h3>
+              <div id="matchedKeywords" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div>
+              <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-amber-700">Missing / Recommended from Job Description</h3>
+              <div id="missingKeywords" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div>
+              <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">All Detected Technical &amp; Core Skills</h3>
+              <div id="detectedSkills" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <div id="tab-bullets" class="tab-panel hidden p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Bullets That Can Be Stronger</h3>
+              <span class="text-[11px] text-slate-400">Formula: Action Verb + Task + Measurable Result</span>
+            </div>
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-900">
+              <strong>Example:</strong> Change <em>"Responsible for improving API speed"</em> → <em>"Optimized FastAPI queries, cutting p95 latency by 42% for 18k daily users."</em>
+            </div>
+            <div id="bulletCoachList" class="space-y-3"></div>
+          </div>
+
+          <div id="tab-privacy" class="tab-panel hidden p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">CareerShield PII &amp; Bias Audit</h3>
+                <p class="text-xs text-slate-500">Strip sensitive PII before sharing your resume on public boards or with third parties.</p>
+              </div>
+              <button id="copyRedactedBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">
+                <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+                Copy Redacted Resume
+              </button>
+            </div>
+            <div id="piiFindingsList" class="flex flex-wrap gap-2"></div>
+            <div>
+              <div class="mb-1.5 flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-700">Anonymized Preview</span>
+                <span class="text-[11px] text-emerald-700">PII replaced with safe tokens</span>
+              </div>
+              <pre id="redactedPreview" class="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs leading-relaxed text-slate-700"></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const SAMPLES = {
+      fullstack: {
+        resume: `Alex Rivera\nSan Francisco, CA | alex.rivera@example.com | (415) 555-0192 | linkedin.com/in/alexrivera | github.com/alexrivera\n\nSUMMARY\nFull-Stack Software Engineer with 5+ years of experience building scalable web applications with React, TypeScript, Python, and FastAPI.\n\nEXPERIENCE\nSenior Software Engineer — Nimbus Cloud (2022–Present)\n• Architected a multi-tenant analytics dashboard using React, TypeScript, and FastAPI, reducing p95 API latency by 42% for 18,000+ daily active users.\n• Led migration of legacy monolith to Dockerized microservices on AWS ECS, cutting deployment times from 45 minutes to 6 minutes.\n• Responsible for mentoring junior engineers and conducting weekly code reviews.\n\nEDUCATION\nB.S. in Computer Science, University of California, Davis (2019)\n\nSKILLS\nPython, TypeScript, JavaScript, React, FastAPI, PostgreSQL, Redis, Docker, AWS, CI/CD, Git, REST API`,
+        jd: `Seeking a Senior Full-Stack Engineer with Python (FastAPI/Django), TypeScript/React, PostgreSQL, Redis, Docker, Kubernetes, CI/CD, and AWS.`
+      },
+      pm: {
+        resume: `Jordan Chen\nSeattle, WA | jordan.chen@example.com | (206) 555-0148 | linkedin.com/in/jordanchen\n\nSUMMARY\nProduct Manager with 6 years of experience driving B2B SaaS growth and user research.\n\nEXPERIENCE\nSenior Product Manager — PulseMetrics (2023–Present)\n• Spearheaded self-serve onboarding redesign using A/B testing, increasing trial-to-paid conversion by 28% ($1.4M ARR impact).\n• Helped with customer interviews and quarterly executive presentations.\n\nEDUCATION\nMBA, University of Washington (2020)\n\nSKILLS\nProduct Strategy, Agile, Scrum, Jira, A/B Testing, User Research, SQL, Tableau, Figma`,
+        jd: `Looking for a Product Manager with SQL, A/B testing, user research, Agile/Scrum, Jira, and Figma.`
+      },
+      analyst: {
+        resume: `Priya Nair\nAustin, TX | priya.nair@example.com | (512) 555-0174 | linkedin.com/in/priyanair\n\nSUMMARY\nData Analyst specializing in SQL, Python, and BI storytelling.\n\nEXPERIENCE\nData Analyst — SwiftRetail (2022–Present)\n• Built automated ETL pipelines in Python and SQL processing 5M+ daily transactions into PostgreSQL.\n• Designed Tableau and Power BI executive dashboards that cut weekly manual reporting by 12 hours.\n\nEDUCATION\nB.S. in Statistics, University of Texas at Austin (2020)\n\nSKILLS\nSQL, Python, Pandas, NumPy, Tableau, Power BI, Excel, ETL, PostgreSQL`,
+        jd: `Hiring a Senior Data Analyst with SQL, Python (Pandas, NumPy), Tableau, Power BI, A/B testing, and AWS.`
+      }
+    };
+
+    const STRONG_VERBS = new Set(["accelerated","achieved","architected","automated","built","championed","consolidated","created","decreased","delivered","designed","developed","directed","drove","eliminated","engineered","established","exceeded","executed","expanded","generated","implemented","improved","increased","initiated","launched","led","mentored","migrated","modernized","negotiated","optimized","orchestrated","overhauled","pioneered","reduced","redesigned","refactored","resolved","scaled","shipped","simplified","spearheaded","standardized","streamlined","transformed"]);
+    const WEAK_PHRASES = ["responsible for","duties included","helped with","assisted in","assisted with","worked on","tasked with","participated in","involved in","hardworking","team player","self-starter"];
+    const COMMON_SKILLS = ["python","javascript","typescript","react","node.js","fastapi","django","flask","sql","postgresql","mysql","mongodb","redis","docker","kubernetes","aws","gcp","azure","terraform","ci/cd","git","graphql","rest api","microservices","machine learning","pandas","numpy","tableau","power bi","excel","figma","product strategy","agile","scrum","jira","a/b testing","user research","wireframing","data analysis","etl","linux","java","c++","go","rust","tailwind","next.js","html","css"];
+    const STOPWORDS = new Set(["the","and","for","with","that","this","from","your","will","have","are","was","were","been","being","into","about","using","across","within","through","over","under","more","than","such","their","them","they","what","when","where","which","while","who","whom","work","team","teams","role","ability","strong","experience","years","year","including","required","preferred","plus","must","should","can","may","all","any","both","each","few","other","some","very","just","also","well","make","made","high","level","new","good","best","help","looking","seeking","join","our","you","core","hiring"]);
+
+    let pillarChart = null;
+    let lastReport = null;
+    let backendAvailable = false;
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastMessage").textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toast.classList.add("hidden"), 2800);
+    }
+
+    function escapeRegExp(str) { return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+    function hasSkill(lowerText, skill) { return new RegExp(`(^|[^a-z0-9])${escapeRegExp(skill)}([^a-z0-9]|$)`, "i").test(lowerText); }
+
+    function extractKeywords(text) {
+      const lower = text.toLowerCase();
+      const foundSkills = COMMON_SKILLS.filter((s) => hasSkill(lower, s));
+      const tokens = lower.match(/\b[a-z][a-z0-9+#.-]{2,}\b/g) || [];
+      const freq = {};
+      for (const tok of tokens) { if (!STOPWORDS.has(tok) && !/^\d+$/.test(tok)) freq[tok] = (freq[tok] || 0) + 1; }
+      const topTokens = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k]) => k);
+      return Array.from(new Set([...foundSkills, ...topTokens])).slice(0, 22);
+    }
+
+    function scanAndRedactPii(text) {
+      const patterns = [
+        ["Email", /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, "[EMAIL REDACTED]"],
+        ["Phone", /(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{3}\)?[\s.-]?)\d{3}[\s.-]?\d{4}\b/g, "[PHONE REDACTED]"],
+        ["LinkedIn", /(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/[A-Za-z0-9_-]+\/?/gi, "[LINKEDIN REDACTED]"],
+        ["GitHub", /(?:https?:\/\/)?(?:www\.)?github\.com\/[A-Za-z0-9_-]+\/?/gi, "[GITHUB REDACTED]"],
+        ["Address", /\b\d{1,5}\s+[A-Za-z0-9.\s]{2,30}\s+(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr)\b/gi, "[ADDRESS REDACTED]"]
+      ];
+      const findings = {};
+      let redacted = text;
+      for (const [label, regex, token] of patterns) {
+        const matches = Array.from(new Set(text.match(regex) || []));
+        if (matches.length) { findings[label] = matches; redacted = redacted.replace(regex, token); }
+      }
+      const years = Array.from(new Set(text.match(/\b(?:19[6-9]\d|200[0-5])\b/g) || []));
+      if (years.length) findings["Early Years (Bias Risk)"] = years;
+      return { findings, redacted };
+    }
+
+    function normalizeBackendResponse(data) {
+      return {
+        overallScore: data.overall_score,
+        pillars: {
+          keywordMatch: data.pillar_scores.keyword_match,
+          impactMetrics: data.pillar_scores.impact_metrics,
+          structureAts: data.pillar_scores.structure_ats,
+          readability: data.pillar_scores.readability,
+          privacyHygiene: data.pillar_scores.privacy_hygiene
+        },
+        stats: {
+          wordCount: data.stats.word_count,
+          totalBullets: data.stats.total_bullets,
+          quantifiedCount: data.stats.quantified_bullets,
+          strongVerbCount: data.stats.strong_verb_bullets,
+          piiCount: data.pii_audit.total_detected
+        },
+        sections: Object.fromEntries(Object.entries(data.sections).map(([k, v]) => [k.charAt(0).toUpperCase() + k.slice(1), v])),
+        matchedKeywords: data.keywords.matched,
+        missingKeywords: data.keywords.missing,
+        detectedSkills: data.keywords.detected_skills,
+        weakBullets: data.bullet_coach,
+        piiFindings: data.pii_audit.items,
+        redactedPreview: data.pii_audit.redacted_preview,
+        quickWins: data.quick_wins
+      };
+    }
+
+    function analyzeResumeClient(resumeText, jdText) {
+      const clean = resumeText.trim();
+      const lines = clean.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const wordCount = (clean.match(/\b\w+\b/g) || []).length;
+      const lower = clean.toLowerCase();
+
+      const sections = {
+        Summary: /\b(summary|profile|objective|about me)\b/i.test(clean),
+        Experience: /\b(experience|employment|work history|career history)\b/i.test(clean),
+        Education: /\b(education|academic|degree|university|college)\b/i.test(clean),
+        Skills: /\b(skills|technologies|technical skills|competencies|tools|stack)\b/i.test(clean),
+        Projects: /\b(projects|portfolio|key initiatives)\b/i.test(clean),
+      };
+      const sectionScore = Math.round((Object.values(sections).filter(Boolean).length / 5) * 100);
+      let bullets = lines.filter((l) => /^(?:[•\-*▪◦–—]|\d+\.)\s+/.test(l) && l.length > 12).map((l) => l.replace(/^(?:[•\-*▪◦–—]|\d+\.)\s*/, ""));
+      if (!bullets.length) bullets = lines.filter((l) => l.length >= 35 && l.length <= 240).slice(0, 12);
+
+      const metricRe = /(\d+%|\$\d+|\d+\+|\b\d+(?:\.\d+)?x\b|\b\d{2,}\b)/;
+      let quantifiedCount = 0, strongVerbCount = 0;
+      const weakBullets = [];
+      for (const b of bullets) {
+        const firstWord = (b.split(/\s+/)[0] || "").toLowerCase().replace(/[^a-z]/g, "");
+        const hasStrong = STRONG_VERBS.has(firstWord);
+        if (hasStrong) strongVerbCount++;
+        const hasMetric = metricRe.test(b);
+        if (hasMetric) quantifiedCount++;
+        const weakHit = WEAK_PHRASES.find((p) => b.toLowerCase().includes(p));
+        if (weakHit || (!hasMetric && !hasStrong)) {
+          weakBullets.push({
+            original: b,
+            issue: weakHit ? `Passive/cliché phrase: "${weakHit}"` : "Missing metric or strong lead verb",
+            suggestion: "Lead with a strong action verb and quantify the impact (%, $, time saved)."
+          });
+        }
+      }
+      const denom = Math.max(bullets.length, 1);
+      const impactScore = Math.min(100, Math.round((quantifiedCount / denom) * 55 + (strongVerbCount / denom) * 45));
+      const detectedSkills = COMMON_SKILLS.filter((s) => hasSkill(lower, s));
+      let matchedKeywords = [], missingKeywords = [], keywordScore = 0;
+      if (jdText.trim()) {
+        const jdKws = extractKeywords(jdText);
+        for (const kw of jdKws) { if (hasSkill(lower, kw)) matchedKeywords.push(kw); else missingKeywords.push(kw); }
+        keywordScore = Math.min(100, Math.round((matchedKeywords.length / Math.max(jdKws.length, 1)) * 100));
+      } else {
+        matchedKeywords = detectedSkills.slice(0, 12);
+        keywordScore = Math.min(100, 45 + detectedSkills.length * 6);
+      }
+      const lengthScore = (wordCount >= 300 && wordCount <= 950) ? 92 : 68;
+      const weakHits = WEAK_PHRASES.filter((p) => lower.includes(p));
+      const readabilityScore = Math.max(35, Math.min(100, lengthScore - weakHits.length * 6));
+      const { findings, redacted } = scanAndRedactPii(clean);
+      const piiCount = Object.values(findings).reduce((acc, arr) => acc + arr.length, 0);
+      const privacyScore = Math.max(40, 100 - Math.min(50, piiCount * 10));
+      const overallScore = Math.round(keywordScore * 0.30 + impactScore * 0.25 + sectionScore * 0.20 + readabilityScore * 0.15 + privacyScore * 0.10);
+
+      const quickWins = [];
+      if (missingKeywords.length) quickWins.push(`Add missing job-description keywords naturally: ${missingKeywords.slice(0, 5).join(", ")}.`);
+      if (quantifiedCount < Math.max(2, Math.floor(bullets.length / 2))) quickWins.push("Quantify at least half of your experience bullets with %, $, or time saved.");
+      const missingSecs = Object.entries(sections).filter(([, ok]) => !ok).map(([k]) => k);
+      if (missingSecs.length) quickWins.push(`Include clearly labeled sections for: ${missingSecs.join(", ")}.`);
+      if (!quickWins.length) quickWins.push("Strong ATS foundation! Tailor your summary to mirror the target role.");
+
+      return {
+        overallScore,
+        pillars: { keywordMatch: keywordScore, impactMetrics: impactScore, structureAts: sectionScore, readability: readabilityScore, privacyHygiene: privacyScore },
+        stats: { wordCount, totalBullets: bullets.length, quantifiedCount, strongVerbCount, piiCount },
+        sections, matchedKeywords, missingKeywords, detectedSkills, weakBullets: weakBullets.slice(0, 6),
+        piiFindings: findings, redactedPreview: redacted, quickWins
+      };
+    }
+
+    function renderChips(id, items, cls, empty) {
+      const el = document.getElementById(id);
+      el.innerHTML = items.length ? items.map((i) => `<span class="rounded-lg px-2.5 py-1 text-xs font-medium ${cls}">${i}</span>`).join("") : `<span class="text-xs text-slate-400">${empty}</span>`;
+    }
+
+    function renderReport(report) {
+      lastReport = report;
+      document.getElementById("overallScore").textContent = report.overallScore;
+      const ring = document.getElementById("scoreRing");
+      const badge = document.getElementById("readinessBadge");
+      const summary = document.getElementById("scoreSummaryText");
+      if (report.overallScore >= 80) {
+        ring.className = "flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-2xl border-4 border-emerald-500 bg-emerald-50";
+        badge.className = "rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800";
+        badge.textContent = "Strong Match";
+        summary.textContent = "Your resume is well-structured with strong impact and keyword alignment.";
+      } else if (report.overallScore >= 60) {
+        ring.className = "flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-2xl border-4 border-amber-500 bg-amber-50";
+        badge.className = "rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800";
+        badge.textContent = "Needs Tailoring";
+        summary.textContent = "Solid base, but adding targeted keywords and measurable metrics will boost your score.";
+      } else {
+        ring.className = "flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-2xl border-4 border-rose-500 bg-rose-50";
+        badge.className = "rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-800";
+        badge.textContent = "Needs Work";
+        summary.textContent = "Focus on ATS section headers, action verbs, and quantifiable outcomes.";
+      }
+      document.getElementById("statWords").textContent = report.stats.wordCount;
+      document.getElementById("statQuantified").textContent = `${report.stats.quantifiedCount} / ${report.stats.totalBullets}`;
+      document.getElementById("statVerbs").textContent = report.stats.strongVerbCount;
+      document.getElementById("statPii").textContent = report.stats.piiCount;
+
+      document.getElementById("quickWinsList").innerHTML = report.quickWins.map((w) => `<li class="flex items-start gap-2 rounded-xl bg-slate-50 p-2.5"><span class="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-emerald-500"></span><span>${w}</span></li>`).join("");
+      document.getElementById("sectionsChecklist").innerHTML = Object.entries(report.sections).map(([name, ok]) => `<div class="flex items-center justify-between rounded-xl border px-3 py-2 text-xs font-medium ${ok ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-slate-200 bg-slate-50 text-slate-500"}"><span>${name}</span><span>${ok ? "✓" : "Missing"}</span></div>`).join("");
+      renderChips("matchedKeywords", report.matchedKeywords, "bg-emerald-100 text-emerald-800 border border-emerald-200", "No matched keywords yet.");
+      renderChips("missingKeywords", report.missingKeywords, "bg-amber-100 text-amber-800 border border-amber-200", "Paste a Job Description to see missing keywords.");
+      renderChips("detectedSkills", report.detectedSkills, "bg-slate-100 text-slate-700 border border-slate-200", "No standard skills detected.");
+
+      const coachEl = document.getElementById("bulletCoachList");
+      coachEl.innerHTML = !report.weakBullets.length
+        ? `<div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-800">Great job! Your bullets use strong action verbs and measurable outcomes.</div>`
+        : report.weakBullets.map((b) => `<div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1.5"><div class="text-xs font-medium text-slate-800">"${b.original}"</div><div class="text-[11px] font-semibold text-amber-700">${b.issue}</div><div class="text-xs text-slate-600">${b.suggestion}</div></div>`).join("");
+
+      const piiEntries = Object.entries(report.piiFindings);
+      document.getElementById("piiFindingsList").innerHTML = !piiEntries.length
+        ? `<span class="rounded-lg bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-800">No personal contact info detected.</span>`
+        : piiEntries.map(([label, vals]) => `<span class="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-800">${label}: ${vals.length}</span>`).join("");
+      document.getElementById("redactedPreview").textContent = report.redactedPreview;
+
+      const ctx = document.getElementById("pillarChart").getContext("2d");
+      const dataValues = [report.pillars.keywordMatch, report.pillars.impactMetrics, report.pillars.structureAts, report.pillars.readability, report.pillars.privacyHygiene];
+      if (pillarChart) { pillarChart.data.datasets[0].data = dataValues; pillarChart.update(); }
+      else {
+        pillarChart = new Chart(ctx, {
+          type: "radar",
+          data: { labels: ["Keywords", "Impact", "ATS Structure", "Readability", "Privacy"], datasets: [{ label: "Score", data: dataValues, backgroundColor: "rgba(16, 185, 129, 0.18)", borderColor: "#10b981", pointBackgroundColor: "#0f172a", borderWidth: 2 }] },
+          options: { responsive: true, maintainAspectRatio: false, scales: { r: { min: 0, max: 100, ticks: { stepSize: 25, backdropColor: "transparent", font: { size: 10 } }, pointLabels: { font: { size: 11, weight: "600" } } } }, plugins: { legend: { display: false } } }
+        });
+      }
+    }
+
+    function updateWordCount() {
+      const text = document.getElementById("resumeInput").value.trim();
+      document.getElementById("wordCountBadge").textContent = `${text ? (text.match(/\b\w+\b/g) || []).length : 0} words`;
+    }
+
+    async function runAnalysis() {
+      const resumeText = document.getElementById("resumeInput").value;
+      const jdText = document.getElementById("jdInput").value;
+      if (resumeText.trim().length < 40) {
+        showToast("Please paste or upload at least 40 characters of resume text.");
+        return;
+      }
+      if (backendAvailable) {
+        try {
+          const res = await fetch("/api/analyze-json", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ resume_text: resumeText, job_description: jdText })
+          });
+          if (res.ok) {
+            renderReport(normalizeBackendResponse(await res.json()));
+            return;
+          }
+        } catch (_) {}
+      }
+      renderReport(analyzeResumeClient(resumeText, jdText));
+    }
+
+    function loadSample(key) {
+      const sample = SAMPLES[key];
+      if (!sample) return;
+      document.getElementById("resumeInput").value = sample.resume;
+      document.getElementById("jdInput").value = sample.jd;
+      document.querySelectorAll(".sample-btn").forEach((btn) => {
+        btn.className = btn.dataset.sample === key
+          ? "sample-btn rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-slate-800"
+          : "sample-btn rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-200";
+      });
+      updateWordCount();
+      runAnalysis();
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      if (window.lucide) lucide.createIcons();
+      if (window.location.protocol.startsWith("http")) {
+        try {
+          const h = await fetch("/api/health");
+          if (h.ok) {
+            backendAvailable = true;
+            document.getElementById("modeBadge").innerHTML = `<span class="h-2 w-2 rounded-full bg-emerald-500"></span>Local FastAPI • Zero-Retention`;
+          }
+        } catch (_) {}
+      }
+      document.getElementById("resumeInput").addEventListener("input", updateWordCount);
+      const toggleGuideBtn = document.getElementById("toggleGuideBtn");
+      const guideSteps = document.getElementById("guideSteps");
+      if (toggleGuideBtn && guideSteps) {
+        toggleGuideBtn.addEventListener("click", () => {
+          const isHidden = guideSteps.classList.toggle("hidden");
+          toggleGuideBtn.textContent = isHidden ? "Show Guide" : "Hide Guide";
+        });
+      }
+      document.getElementById("analyzeBtn").addEventListener("click", runAnalysis);
+      document.getElementById("clearAllBtn").addEventListener("click", () => {
+        document.getElementById("resumeInput").value = "";
+        document.getElementById("jdInput").value = "";
+        updateWordCount();
+        showToast("Cleared inputs.");
+      });
+      document.querySelectorAll(".sample-btn").forEach((btn) => btn.addEventListener("click", () => loadSample(btn.dataset.sample)));
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.tab;
+          document.querySelectorAll(".tab-btn").forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
+          document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("hidden", p.id !== `tab-${target}`));
+        });
+      });
+      async function extractTextInBrowser(file) {
+        const name = file.name.toLowerCase();
+        if (name.endsWith(".pdf")) {
+          if (!window.pdfjsLib) throw new Error("PDF parser is still loading. Please try again.");
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+          const buf = await file.arrayBuffer();
+          const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+          const pages = [];
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            pages.push(content.items.map((it) => it.str).join(" "));
+          }
+          return pages.join("\n").trim();
+        }
+        if (name.endsWith(".docx")) {
+          if (!window.mammoth) throw new Error("DOCX parser is still loading. Please try again.");
+          const buf = await file.arrayBuffer();
+          const result = await window.mammoth.extractRawText({ arrayBuffer: buf });
+          return (result.value || "").trim();
+        }
+        if (name.endsWith(".doc")) {
+          throw new Error("Legacy .doc binary format is not supported in browser—please save as .docx or .pdf.");
+        }
+        return (await file.text()).trim();
+      }
+
+      async function handleUploadedFile(file) {
+        if (!file) return;
+        const status = document.getElementById("fileStatus");
+        status.textContent = `Reading ${file.name}...`;
+        status.classList.remove("hidden");
+        try {
+          if (typeof backendAvailable !== "undefined" && backendAvailable) {
+            const fd = new FormData();
+            fd.append("file", file);
+            fd.append("job_description", document.getElementById("jdInput").value);
+            const res = await fetch("/api/analyze", { method: "POST", body: fd });
+            if (res.ok) {
+              const data = await res.json();
+              document.getElementById("resumeInput").value = data.extracted_text || "";
+              status.textContent = `Parsed via local backend: ${file.name}`;
+              updateWordCount();
+              renderReport(normalizeBackendResponse(data));
+              return;
+            }
+          }
+          const extracted = await extractTextInBrowser(file);
+          if (!extracted || extracted.length < 20) {
+            showToast("Could not extract readable text from that file (it may be scanned/image-only).");
+            status.textContent = `No selectable text found in ${file.name}`;
+            return;
+          }
+          document.getElementById("resumeInput").value = extracted;
+          status.textContent = `Parsed locally in browser: ${file.name}`;
+          updateWordCount();
+          runAnalysis();
+          showToast(`Loaded ${file.name}`);
+        } catch (err) {
+          showToast(err.message || "Failed to read file.");
+          status.textContent = `Error reading ${file.name}`;
+        }
+      }
+
+      document.getElementById("fileInput").addEventListener("change", (e) => {
+        handleUploadedFile(e.target.files[0]);
+      });
+
+      const dropZone = document.getElementById("dropZone");
+      if (dropZone) {
+        dropZone.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          dropZone.classList.add("border-emerald-500", "bg-emerald-50/50");
+        });
+        dropZone.addEventListener("dragleave", () => {
+          dropZone.classList.remove("border-emerald-500", "bg-emerald-50/50");
+        });
+        dropZone.addEventListener("drop", (e) => {
+          e.preventDefault();
+          dropZone.classList.remove("border-emerald-500", "bg-emerald-50/50");
+          const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (file) handleUploadedFile(file);
+        });
+      }
+      loadSample("fullstack");
+    });
+  </script>
+</body>
+</html>
